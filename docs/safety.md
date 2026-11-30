@@ -22,7 +22,7 @@ Every action that can change something gets a risk level, and the session's [app
 | `open_terminal` | always `medium` |
 | `list_terminals`, `read_terminal`, `wait_for_output`, `ask_user`, `focus_terminal` | none: read-only, never ask |
 
-You can stop the agent at any time with ■ or `Ctrl+Alt+S`, and interrupt a running command from its card with **Send Ctrl+C**.
+You can stop the agent at any time with ■ or `Ctrl+Alt+Shift+S`, and interrupt a running command from its card with **Send Ctrl+C**.
 
 ## How risk is assessed
 
@@ -65,7 +65,7 @@ The lists are deliberately coarse. For example, any `ip` command counts as `medi
 
 ## What is sent to the model
 
-Requests go only to the endpoint you configure. The plugin makes no other network requests and has no telemetry. Each request contains:
+With the compatible provider, model requests use the configured endpoint. With ChatGPT subscription mode, sign-in, account/model discovery and inference use the OpenAI DevKit and OpenAI services; terminal context and tool results are sent to OpenAI. There is no silent fallback to paid API inference. See [Native Sign in with ChatGPT](chatgpt-signin.md). Each model request can contain:
 
 - the built-in system prompt and your [additional instructions](configuration.md#additional-instructions),
 - your messages, each with a snapshot of the open terminals: key, label, connection (for example `ssh ubuntu@10.0.0.11`), status, and which one is active,
@@ -77,7 +77,9 @@ A terminal you remove from the session with **×** on its chip is left out of ev
 ## What is stored on disk
 
 - **Sessions** are plain JSON files, one per session, under `<Tabby config dir>/ai-panel-oaisub/`. See [Sessions](sessions.md#storage). They contain the full transcript, **including complete command output**, so treat that folder like shell history. Delete sessions from the drawer, or delete the files.
-- **Settings**, including the **API key**, are stored in Tabby's `config.yaml`.
+- **Settings**, including the compatible-provider **API key**, are stored in Tabby's `config.yaml`.
+- **ChatGPT OAuth credentials** are stored separately via Electron safeStorage; Windows uses DPAPI, macOS Keychain, and Linux requires a supported encrypted keyring. Plaintext is transiently present during credential handling. This is not protection against other processes running as the same user.
+- Start a new session before sending context to a different account or provider. Review terminal output for credentials and sensitive data before allowing the agent to read it.
 
 ## Rendering model output
 

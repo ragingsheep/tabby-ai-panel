@@ -1,6 +1,6 @@
 # Agent tools
 
-The model works through the tools below, sent as OpenAI-style function definitions with every request. This page describes them as the model sees them. Read it to understand what the agent can do and what each card in the panel means. The definitions are in [`src/core/tools/index.ts`](../src/core/tools/index.ts).
+The model works through the tools below, sent as function definitions in the selected provider's request format. The compatible provider uses Chat Completions and the subscription provider uses Responses; the same local approval gate and terminal tools apply to both. This page describes them as the model sees them. Read it to understand what the agent can do and what each card in the panel means. The definitions are in [`src/core/tools/index.ts`](../src/core/tools/index.ts).
 
 | Tool | Purpose | Needs approval |
 | --- | --- | --- |

@@ -2,7 +2,7 @@ name: Windows plugin build
 
 on:
   push:
-    branches: [feature/native-chatgpt-signin]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

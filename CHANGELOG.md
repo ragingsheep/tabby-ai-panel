@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Subscription fork — 0.1.5-siwc.0 preview
+
+- Added native Sign in with ChatGPT via the pinned DevKit, browser consent, saved account selection, subscription model discovery and reasoning effort. The compatible API/local provider remains available with separate settings.
+- Renamed the plugin to `tabby-ai-panel-oaisub` with distinct settings, session storage, toolbar and hotkeys. No automatic migration of upstream sessions or settings.
+- Added encrypted OAuth storage through Electron safeStorage, worker lifecycle handling, Responses-format validation and account-change cancellation while retaining terminal approvals.
+- Added Windows x64 portable-runtime Actions packaging, checksum/signature verification, Defender and independent ClamAV scanning, audit reports, cross-platform regression tests and simulated-terminal agent integration tests.
+- Promoted the subscription fork to `main` and updated installation, upgrades, configuration, safety, architecture and release guides. Live inference across all available subscription models and Windows restart persistence were confirmed on 27 November 2026; remaining manual checks are listed in [release readiness](docs/release-testing.md).
+
 ### Documentation
 
 - New README with logo, badges and an up-to-date screenshot. Detailed guides moved to [`docs/`](docs/README.md): getting started, usage, configuration, sessions, safety, agent tools, architecture and development.

@@ -4,13 +4,13 @@ Tabby AI Panel-oAIsub lets a language model type into your terminals, so securit
 
 ## Supported versions
 
-Only the latest release receives fixes.
+This fork is a development preview. Security fixes target the current main branch; do not assume old artifacts receive fixes. See [release readiness](docs/release-testing.md).
 
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Report it privately through GitHub: [**Report a vulnerability**](https://github.com/ragingsheep/tabby-ai-panel/security/advisories/new), found under the repository's *Security* tab.
 
-Include the plugin and Tabby versions, the steps to reproduce, and the impact. The report stays private until a fix is released, and you will be credited unless you prefer otherwise.
+Never include OAuth codes, callback URLs, tokens, credential files, API keys or unredacted terminal transcripts. Include the plugin and Tabby versions, the steps to reproduce, and the impact. The report stays private until a fix is released, and you will be credited unless you prefer otherwise.
 
 ## Scope
 

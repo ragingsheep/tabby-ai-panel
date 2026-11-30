@@ -1,6 +1,8 @@
 # Sessions
 
-A session is one conversation with the agent. It holds the transcript, the terminals the agent saw or used, the session's approval mode, and token statistics. Sessions are saved as you work, so closing Tabby mid-task loses nothing, and any session can be resumed later.
+A session is one conversation with the agent. It holds the transcript, the terminals the agent saw or used, the session's approval mode, and token statistics. Sessions are saved as you work, so completed steps are retained when Tabby closes, and any session can be resumed later.
+
+Signing in or switching accounts does not create a separate local session store. Start a new session when you need to keep context separate; signing out does not delete local transcripts. Settings and sessions from the upstream plugin are not automatically migrated.
 
 For the session drawer itself (search, rename, delete), see [Using the panel](usage.md#sessions).
 

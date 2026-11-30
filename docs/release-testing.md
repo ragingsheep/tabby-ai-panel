@@ -2,9 +2,13 @@
 
 Baseline: the Windows development preview at db9e104 passed the build. The maintainer confirmed live inference across all available subscription models and login persistence after a Windows restart on 27 November 2026. This is not full acceptance testing. The earlier flagged artifact passed both configured antivirus checks.
 
+## Verified CI baseline
+
+The code commit `ecd3fa603f2f1c925232fecf5c96ac33781f99f6` completed both [Windows plugin build](https://github.com/ragingsheep/tabby-ai-panel/actions/runs/45925359695) (including the uploaded artifact scan) and [cross-platform regression](https://github.com/ragingsheep/tabby-ai-panel/actions/runs/45925359698) successfully. This is evidence for that commit, not a guarantee for subsequent builds or a substitute for manual testing.
+
 ## Automated checks
 
-Run npm ci, npm run typecheck, npm test, npm run build, node --test tests/siwc-worker-lifecycle.test.mjs and node scripts/test-agent-integration.mjs. The integration suite uses the real AgentService, prompt construction, Responses-format conversion, approval logic and terminal runner with simulated terminals. It never executes model-generated shell commands. The pinned DevKit local tests exercise its own synthetic OAuth, storage, token refresh and Responses paths; they are not live subscription tests. The OS encryption bridge lifecycle test uses mocked encryption and does not establish actual OS keyring availability.
+The GitHub Actions workflows run `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `node --test tests/siwc-worker-lifecycle.test.mjs` and `node scripts/test-agent-integration.mjs` on Windows, Linux and macOS. The Windows build additionally packages portable Node.js, verifies its checksum and signature, runs Defender, verifies the uploaded artifact digest and scans the exact ZIP and extracted files with ClamAV. Dependency audit reports are captured for review. The integration suite uses the real AgentService, prompt construction, Responses-format conversion, approval logic and terminal runner with simulated terminals. It never executes model-generated shell commands. The pinned DevKit local tests exercise its own synthetic OAuth, storage, token refresh and Responses paths; they are not live subscription tests. The OS encryption bridge lifecycle test uses mocked encryption and does not establish actual OS keyring availability.
 
 ## Manual acceptance on a disposable Windows/SSH environment
 

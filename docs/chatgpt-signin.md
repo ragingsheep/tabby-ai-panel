@@ -6,9 +6,13 @@ This development preview uses the official OpenAI Sign in with ChatGPT DevKit at
 
 ### Prebuilt Windows x64 artifact
 
-Open the [Windows build runs](https://github.com/ragingsheep/tabby-ai-panel/actions), select the latest successful build for `feature/native-chatgpt-signin` and download `tabby-ai-panel-oaisub-windows-x64` under Artifacts. This package includes portable Node.js, so Git, npm and a system Node installation are not required. Credential encryption uses Electron safeStorage (Windows DPAPI, macOS Keychain or a supported Linux keyring). Linux without an encrypted keyring is rejected. The prebuilt package is Windows x64.
+Open the [Windows build runs](https://github.com/ragingsheep/tabby-ai-panel/actions), select the latest fully successful Windows plugin build (including the independent upload scan) for `main` and download `tabby-ai-panel-oaisub-windows-x64` under Artifacts. Actions artifacts are retained for 30 days and may expire; rerun the workflow if needed. This package includes portable Node.js, so Git, npm and a system Node installation are not required. Credential encryption uses Electron safeStorage (Windows DPAPI, macOS Keychain or a supported Linux keyring). Linux without an encrypted keyring is rejected. The prebuilt package is Windows x64.
 
 Close Tabby. Back up and remove or disable the previous subscription-preview plugin. You can retain the original upstream plugin separately. Extract the ZIP into `%APPDATA%/tabby/plugins/node_modules/` so that `tabby-ai-panel-oaisub/package.json` and `tabby-ai-panel-oaisub/dist/index.js` exist. Restart Tabby.
+
+### Updating an existing installation
+
+Fully exit Tabby, back up the current plugin folder and relevant Tabby settings/session data, then replace the `tabby-ai-panel-oaisub` plugin folder with the contents of the new artifact (do not nest folders or leave backup copies in `node_modules`). Restart Tabby and check the selected provider, account status, model and existing sessions. Credentials and sessions live outside the installed plugin folder; a normal replacement should not delete them, but reauthentication may be required after storage-format or OAuth changes. Documentation-only changes do not require reinstalling the plugin.
 
 ### Building from source
 
@@ -32,7 +36,7 @@ Start a fresh session on a nonprivileged terminal. Ask for a hello message, then
 
 OAuth credentials are stored in a separate encrypted file under Tabby's userData directory, using Electron safeStorage. The local worker performs OAuth and delegates encryption/decryption through a private pipe to Tabby's Electron bridge. Plaintext is transiently present in the worker and renderer during encryption/decryption; it is not stored in config.yaml or logged. This does not protect against other processes running as the same user. Terminal context is sent to OpenAI when using the subscription provider. No silent paid-API fallback. Tool calls reach the agent only after a complete, validated response; approvals remain in the existing agent. Account switching cancels active inference but cannot undo already-executed commands. Encrypted reasoning replay is in memory within a turn only. Use model-default reasoning if explicit effort is rejected.
 
-Automated worker IPC tests do not exercise actual Tabby safeStorage. Live OAuth, OS keyring integration, model inference and terminal execution need testing. Do not use on privileged or production machines before testing. This is a development preview, not a production-ready release.
+Automated worker IPC tests do not exercise actual Tabby safeStorage. The maintainer confirmed live inference across all available subscription models and persistent sign-in after a Windows restart on 27 November 2026. Other live acceptance checks, including real terminal execution, remain outstanding unless recorded in [release readiness](release-testing.md). Do not use on privileged or production machines before testing. This is a development preview, not a production-ready release.
 
 Official docs: https://developers.openai.com/siwc/quickstart and https://github.com/openai/sign-in-with-chatgpt-devkit
 

@@ -27,7 +27,7 @@ From top to bottom:
 - Type `@` to mention a terminal. A list of open terminals appears: use `↑`/`↓` to move, `Enter` or `Tab` to insert `@Label`, and `Esc` to close it. Mentions are for the model to read. You can also refer to terminals in plain words ("the second machine").
 - Every message carries a snapshot of the open terminals: their keys, labels, connections (such as `ssh ubuntu@10.0.0.11`), statuses, and which one is active. The model therefore knows what exists without having to ask. The snapshot isn't shown in the transcript.
 - While the agent is working you can draft your next message, but you can only send it after the turn ends. Press the ■ button or `Ctrl+Alt+Shift+S` to stop the agent.
-- The model name at the bottom right is a quick switcher. It lists what the server reports and accepts any typed id. It changes the same global **Model** setting as the settings page. A change made while a task runs applies from your next message.
+- The model name at the bottom right is a quick switcher. For the compatible provider it lists what the server reports and accepts typed ids; for ChatGPT it lists the signed-in account's available models. It updates the corresponding provider's model setting (`model` or `chatgptModel`). A change made while a task runs applies from your next message.
 
 A turn ends when the model answers without requesting more tools. If one turn goes past 80 tool rounds, the agent pauses and you can send a message to let it continue.
 
@@ -97,11 +97,11 @@ The agent never types passwords. When a program asks for one, the agent switches
 - Models that stream their thinking show a collapsible **Reasoning** section. You can hide it with **Settings → AI Panel-oAIsub → Show model reasoning**.
 - When the agent asks a question (`ask_user`), answer with one of the offered buttons or type your own answer.
 - The transcript follows new output. Scroll up and it stays put. A jump-to-bottom button appears, labelled *Approval needed*, *Question for you* or *New output* when something is waiting below.
-- Errors from the model endpoint show in a bar above the composer.
+- Provider and inference errors show in a bar above the composer.
 
 ## Sessions
 
-Every conversation is saved automatically as a session. Press ☰ to open the drawer, where you can:
+Every conversation is saved automatically as a local session. Start a new session before switching accounts or providers if you do not want earlier context sent to the new model. Press ☰ to open the drawer, where you can:
 
 - **search** by title, latest answer, or terminal name,
 - **open** a session to resume it,

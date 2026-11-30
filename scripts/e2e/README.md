@@ -1,6 +1,6 @@
 # End-to-end harness
 
-Runs a real, headless Tabby (Xvfb) with the plugin loaded and drives it over the Chrome DevTools Protocol against a scripted fake model.
+Runs a real, headless Tabby (Xvfb) with the plugin loaded and drives it over the Chrome DevTools Protocol against a scripted fake OpenAI-compatible model. This is not a live ChatGPT OAuth or subscription test. For the subscription worker, simulated terminal integration and manual acceptance matrix, see [release readiness](../../docs/release-testing.md).
 
 ```bash
 npm run build

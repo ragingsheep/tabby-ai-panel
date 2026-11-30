@@ -20,9 +20,9 @@ Change all settings in **Settings → AI Panel-oAIsub**. They are stored in Tabb
 | ChatGPT model | `chatgptModel` | `''` | Model selected from the signed-in account's available models. Independent of the compatible provider's model. |
 | Reasoning effort | `chatgptEffort` | `default` | ChatGPT reasoning effort. Model default omits the explicit effort parameter. |
 
-ChatGPT OAuth credentials are encrypted separately from `config.yaml`. See [Native Sign in with ChatGPT](chatgpt-signin.md).
+The ChatGPT provider discovers models from the selected account; the compatible provider retains its own endpoint, API key and model. Reasoning options are `default`, `low`, `medium`, `high` and `xhigh` (availability varies by model). Test checks model discovery, not a live completion. ChatGPT OAuth credentials are encrypted separately from `config.yaml`. See [Native Sign in with ChatGPT](chatgpt-signin.md).
 
-### Model endpoint
+### Model endpoint (compatible provider)
 
 | Setting | Key | Default | Description |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ Keys you leave out use their defaults.
 
 ## Extra request parameters
 
-The JSON object is spread into the body of every `/v1/chat/completions` request, after the plugin's own fields. Typical uses:
+Compatible provider only: the JSON object is spread into the body of every `/v1/chat/completions` request, after the plugin's own fields. Typical uses:
 
 ```json
 { "temperature": 0.2, "max_tokens": 4096 }
@@ -138,4 +138,4 @@ The panel registers these hotkeys with Tabby. Their default bindings are listed 
 
 ## Resetting
 
-**Reset settings** at the bottom of the settings page restores every `aiPanelOaiSub` setting to its default, **including the endpoint, API key and model**. Sessions and hotkeys are not affected.
+**Reset settings** at the bottom of the settings page restores every `aiPanelOaiSub` setting to its default, **including the endpoint, API key and model**. Sessions and hotkeys are not affected. Resetting settings is not the same as signing out: use the ChatGPT account controls to disconnect an account.

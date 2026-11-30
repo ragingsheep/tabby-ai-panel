@@ -1,6 +1,6 @@
 # Architecture
 
-How the plugin is put together, for contributors and the curious. The code is small, about 4 500 lines of TypeScript. This page is a map: it tells you where to look and why things are the way they are.
+How the plugin is put together, for contributors and the curious. This page is a map: it tells you where to look and why things are the way they are.
 
 - [Overview](#overview)
 - [Source layout](#source-layout)
@@ -27,12 +27,15 @@ flowchart LR
         Agent --> Tools[Tools]
         Tools --> Runner
         Agent --> Builder[Prompt builder]
-        Agent --> Provider[OpenAI-compatible client]
+        Agent --> Provider[Provider selection]
+        Provider --> Compatible[OpenAI-compatible client]
+        Provider --> Subscription[ChatGPT worker and credential bridge]
         Agent --> Store[SessionStoreService]
     end
     Tabs -- attach / detach --> Decorator
     Runner -- "read buffer / sendInput" --> Tabs
-    Provider -- "HTTP + SSE" --> LLM[(LLM endpoint)]
+    Compatible -- "HTTP + SSE" --> LLM[(LLM endpoint)]
+    Subscription -- "DevKit / Responses" --> OpenAI[(OpenAI services)]
     Store -- JSON files --> Disk[(ai-panel-oaisub/sessions)]
 ```
 
@@ -59,7 +62,7 @@ src/
 │   ├── prompt-builder.ts       Session → chat messages, truncation, context budget
 │   ├── session-store.service.ts, session-utils.ts   JSON persistence
 │   ├── model-catalog.service.ts       Cached /v1/models list
-│   ├── llm/                    OpenAI-compatible client, model list parsing, types
+│   ├── llm/                    Compatible and ChatGPT providers, Responses conversion, credential bridge, model list parsing, types
 │   ├── tools/                  Tool definitions and the context they run in
 │   └── util/                   Prompt detection, risk, SSE/HTTP, keystrokes, text helpers
 └── ui/                         Angular components
@@ -152,6 +155,10 @@ Tool results are cut to `maxToolResultChars` (head + tail). `fitContextBudget()`
 - parses model lists in the OpenAI shape (`{data: […]}`), Ollama's `{models: […]}`, or a bare array. It picks up context length and tool support where the server provides them (OpenRouter).
 
 `ModelCatalogService` caches the model list per endpoint and API key for 5 minutes. The settings page and the composer's model switcher share it.
+
+### ChatGPT subscription provider
+
+`llm/chatgpt-provider.ts` runs the local worker (`scripts/siwc-worker.mjs`, bundled by `scripts/build-siwc.mjs`) via IPC. The pinned Sign in with ChatGPT DevKit handles browser OAuth, account/model discovery and Responses inference. `llm/siwc-wire.ts` converts messages and tool definitions to Responses format and validates completed tool calls. `llm/os-credential-bridge.ts` delegates encryption to Electron safeStorage; credentials are separate from session JSON and Tabby config. The existing approval and terminal execution path remains authoritative. Changing accounts cancels active subscription requests; it cannot undo commands already executed. Encrypted reasoning replay is scoped to the turn in memory. The ChatGPT provider does not use compatible-provider extra request parameters or silently fall back to API-key billing. See [sign-in details](chatgpt-signin.md).
 
 ## Persistence
 

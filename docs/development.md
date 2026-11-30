@@ -13,12 +13,12 @@ For how the code is organized, see [Architecture](architecture.md).
 
 ## Setup
 
-Prerequisites: **Node.js 22+** (the test script relies on `node --test` glob support) and **Tabby desktop**.
+Prerequisites: **Git and Node.js 22.12+** (the test script relies on `node --test` glob support) and **Tabby desktop**.
 
 ```bash
-git clone -b feature/native-chatgpt-signin https://github.com/ragingsheep/tabby-ai-panel.git
+git clone -b main https://github.com/ragingsheep/tabby-ai-panel.git
 cd tabby-ai-panel
-npm install
+npm ci
 npm run build
 npm run link:tabby
 ```
@@ -34,7 +34,7 @@ Tabby provides Angular, RxJS, ng-bootstrap and its own `tabby-*` packages at run
 
 | Script | What it does |
 | --- | --- |
-| `npm run build` | Production bundle → `dist/index.js` (webpack). |
+| `npm run build` | Build the pinned DevKit worker, then the production webpack bundle (`dist/index.js`). |
 | `npm run watch` | Rebuild on change, in development mode (`TABBY_DEV=1`: unminified, with a persistent build cache). |
 | `npm run typecheck` | `tsc --noEmit`. |
 | `npm test` | Unit tests with `node:test` + `tsx`. |
@@ -58,6 +58,8 @@ Tests live in `tests/*.test.ts` and run directly from TypeScript through `tsx`. 
 | `sticky-scroll.test.ts` | Follow-the-bottom scrolling state |
 | `text.test.ts` | Truncation, output tidying, titles, relative times |
 | `docs.test.ts` | Docs stay in sync with the code: tools, settings and defaults, hotkeys, badge version |
+
+Subscription-specific coverage includes model selection, Responses wire conversion and regression cases. After building, run `node --test tests/siwc-worker-lifecycle.test.mjs` and `node scripts/test-agent-integration.mjs`. The integration test uses the real agent loop with simulated terminals; it does not execute real shell commands. The pinned DevKit local tests also run in CI.
 
 Run one file with `node --import tsx --test tests/risk.test.ts`.
 
@@ -87,7 +89,7 @@ node scripts/e2e/e2e.mjs wait-idle done.png    # prints transcript, cards, chips
 | `fake-llm.mjs` | Picks the next step from the transcript: `list_terminals` → `run_command` → a summary. Include "second" in your message to target the last tab, "sleep" for a 40 s command, or "wireguard" for an `ask_user` question. Set `LOG_FILE=path` to dump every request. |
 | `e2e.mjs <step>` | `send <text>`, `wait-approval [png]`, `approve`, `answer <choice>`, `wait-idle [png]`, `eval <js>`, `shot <png>`. |
 | `cdp.mjs '<js>'` | Evaluate an expression in the renderer (promises are awaited). |
-| `keys.mjs <key> [ctrl] [alt] [shift] [meta] [paste]` | Dispatch a key chord, for example `node scripts/e2e/keys.mjs y ctrl alt` to approve. |
+| `keys.mjs <key> [ctrl] [alt] [shift] [meta] [paste]` | Dispatch a key chord, for example `node scripts/e2e/keys.mjs y ctrl alt shift` to approve. |
 | `shot.mjs [png]` | Take a screenshot. |
 
 Tips:
@@ -130,10 +132,13 @@ When you change behaviour, update the docs in the same change. `docs.test.ts` ca
 
 ## Releasing
 
+Pushes to `main` and manual dispatch trigger Windows packaging and Linux/macOS regression workflows. The Windows job verifies the portable Node.js checksum and Authenticode signature, tests the worker, scans with Defender, uploads a security report and artifact, then verifies the uploaded ZIP digest and independently scans it with ClamAV. Use only a fully successful run. Audit findings require review; a clean scan is not proof of safety. See [release readiness](release-testing.md).
+
+
 1. Update [CHANGELOG.md](../CHANGELOG.md): move the *Unreleased* entries under the new version.
 2. Bump the version with `npm version <patch|minor> --no-git-tag-version`. The `version` hook regenerates the badges (`npm run badges`). If you edit `package.json` by hand instead, run `npm run badges` yourself.
 3. Run `npm run typecheck && npm test && npm run build`.
 4. Check the build in Tabby: link it, or run the e2e harness.
-5. Commit, tag `v<version>`, and push.
+5. Commit and push to `main` (or dispatch the workflow). Tag only when intentionally cutting a release.
 6. Download the build artifact from this fork's [GitHub Actions](https://github.com/ragingsheep/tabby-ai-panel/actions). This development fork is not published to npm.
-7. Optional: run `npm run pack` and attach `release/tabby-ai-panel-oaisub-<version>.zip` to a GitHub release for manual installs.
+7. Before distributing beyond personal preview use, check the DevKit's separate licence and complete the manual acceptance and security review in [release readiness](release-testing.md). The Windows Actions artifact includes the portable runtime; a generic source-built ZIP does not necessarily include it.

@@ -85,7 +85,7 @@ test('relative links and anchors in the Markdown files resolve', () => {
         return new Set([...text.matchAll(/^#{1,6} (.+)$/gm)].map(m => slug(m[1])))
     }
     // absolute links into this repository (used where npm renders the README) must point at real files too
-    const repoRaw = 'https://raw.githubusercontent.com/ragingsheep/tabby-ai-panel/feature/native-chatgpt-signin/'
+    const repoRaw = 'https://raw.githubusercontent.com/ragingsheep/tabby-ai-panel/main/'
     for (const file of markdownFiles) {
         const text = read(file).replace(/```[\s\S]*?```/g, '')
         const targets = [...text.matchAll(/\]\(([^)\s]+)\)|(?:href|src)="([^"]+)"/g)].map(m => m[1] ?? m[2])

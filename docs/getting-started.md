@@ -11,15 +11,13 @@ This guide takes you from nothing to a first agent task: install the plugin, con
 ## Requirements
 
 - **Tabby desktop**, 1.0.x. The plugin is developed and end-to-end tested against Tabby 1.0.235. It reads and writes files and makes HTTP requests through Node.js, so it does not work in Tabby Web.
-- **An OpenAI-compatible chat completions endpoint** that supports **streaming** and **tool calling** (also called function calling). It can be a hosted service or a server on your own machine. See [Connect a model](#connect-a-model).
+- **Either an eligible ChatGPT subscription** with browser consent, or an OpenAI-compatible chat completions endpoint supporting streaming and tool calling. See [Connect a model](#connect-a-model). The prebuilt preview targets Windows x64.
 
 ## Install
 
-### From Tabby's plugin manager (recommended)
+### Prebuilt Windows x64 artifact (recommended)
 
-1. Open **Settings → Plugins**.
-2. Download the prebuilt fork from [GitHub Actions](https://github.com/ragingsheep/tabby-ai-panel/actions); it is not published to npm. Follow [Windows installation](chatgpt-signin.md).
-3. Restart Tabby.
+Download `tabby-ai-panel-oaisub-windows-x64` from the latest fully successful Windows plugin build on `main` in [GitHub Actions](https://github.com/ragingsheep/tabby-ai-panel/actions). Follow the [installation and upgrade instructions](chatgpt-signin.md). No local Node.js, npm or Git installation is necessary. Do not install the upstream npm plugin expecting subscription sign-in.
 
 ### From a zip archive
 
@@ -41,12 +39,12 @@ Then restart Tabby.
 
 ### From source
 
-For working on the plugin itself. You need Node.js 22 or newer.
+For working on the plugin itself. You need Git and Node.js 22.12 or newer.
 
 ```bash
-git clone -b feature/native-chatgpt-signin https://github.com/ragingsheep/tabby-ai-panel.git
+git clone -b main https://github.com/ragingsheep/tabby-ai-panel.git
 cd tabby-ai-panel
-npm install
+npm ci
 npm run build
 npm run link:tabby   # symlinks this checkout into Tabby's plugin folder
 ```
@@ -56,6 +54,17 @@ Restart Tabby afterwards. For the full development workflow, see [Development](d
 ## Connect a model
 
 Open **Settings → AI Panel-oAIsub**. You can also click the gear icon in the panel header.
+
+### ChatGPT subscription (preview)
+
+1. Choose **ChatGPT subscription (preview)** under **AI provider**.
+2. Click **Sign in with ChatGPT**, complete browser consent, and return to Tabby. Confirm the account is connected and **Plan usage enabled** appears.
+3. Choose an available model and optionally a reasoning effort. Click **Test** to check model discovery; send a real message in a fresh session to verify inference.
+4. Use **Refresh account status**, **Add account**, the saved account selector or **Sign out** as needed. See [Native Sign in with ChatGPT](chatgpt-signin.md) for details.
+
+### OpenAI-compatible API or local models
+
+Choose **OpenAI-compatible API / local models** (the default).
 
 1. **Endpoint**: the base URL of the server. You can also paste a URL ending in `/v1` or `/v1/chat/completions`, since everything after the base is stripped. The plugin then calls `<base>/v1/chat/completions` for chat and `<base>/v1/models` for the model list.
 2. **API key**: sent as `Authorization: Bearer <key>`. Leave it empty for local servers that don't check keys.
@@ -75,7 +84,7 @@ Some typical endpoints:
 | LiteLLM proxy           | `http://localhost:4000`       | proxy key     |                                                                                    |
 
 > [!NOTE]
-> The plugin always appends `/v1/chat/completions` to the base URL. A provider whose OpenAI-compatible API lives under a different path, not `…/v1`, cannot be used directly. Put a proxy such as LiteLLM in front of it.
+> In compatible-provider mode, the plugin appends `/v1/chat/completions` to the base URL. A provider whose OpenAI-compatible API lives under a different path, not `…/v1`, cannot be used directly. Put a proxy such as LiteLLM in front of it.
 
 Requests go through Node's HTTP stack instead of the browser's `fetch`, so self-hosted servers need no CORS configuration.
 
@@ -102,6 +111,7 @@ Next, read [Using the panel](usage.md) to learn about approval modes, the termin
 | --- | --- |
 | No **AI Agent-oAIsub** button and no **AI Panel-oAIsub** settings tab | The plugin did not load. Check that the folder is `plugins/node_modules/tabby-ai-panel-oaisub/` and contains `package.json` and `dist/index.js`, then restart Tabby. Load errors appear in the developer tools console (**Settings → Application → Debugging → Open DevTools**). |
 | *Set the LLM endpoint in Settings → AI Panel-oAIsub first.* | No endpoint is configured. |
+| ChatGPT account not connected or plan usage not enabled | Complete browser consent, refresh account status, then select an available model. See [sign-in troubleshooting](chatgpt-signin.md#troubleshooting-browser-sign-in). |
 | `HTTP 401` / `HTTP 403` from the endpoint | Wrong or missing API key. |
 | `HTTP 404` on chat | The endpoint does not serve `/v1/chat/completions` under the base URL you entered. See the note above. |
 | The model answers but never runs anything | The model or server does not support tool calling, or the server needs a flag to enable it (vLLM, llama.cpp). |
